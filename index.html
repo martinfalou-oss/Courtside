@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d14">
+<title>COURTSIDE — Test d'interactivité</title>
+<style>
+:root{--bg:#090d14;--panel:#111a27;--panel2:#172335;--line:#26364b;--txt:#edf3fb;--muted:#9aabc0;--blue:#58a6ff;--green:#39c98a;--red:#ff6b75;--gold:#e7bd67}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 80% -10%,#1a3150 0,transparent 36%),var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit} button{cursor:pointer;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--txt);padding:11px 14px;min-height:44px}button:active{transform:scale(.98)}button.primary{background:#1d5eaa;border-color:#327bc8}button.ghost{background:transparent}button.danger{border-color:#713b48;color:#ff9da4}button:disabled{opacity:.45;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;background:#0b111bdd;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.wrap{max-width:1100px;margin:auto;padding:18px 16px 90px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.sidebar,.panel{background:linear-gradient(180deg,#131e2d,#101824);border:1px solid var(--line);border-radius:16px}
+.sidebar{padding:10px;height:max-content;position:sticky;top:80px}.nav{display:grid;gap:6px}.nav button{text-align:left;background:transparent;border-color:transparent}.nav button.active{background:#1b304a;border-color:#345577;color:#fff}
+main{min-width:0}.panel{padding:18px;margin-bottom:14px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}h1{font-size:clamp(25px,4vw,36px);line-height:1.1;margin:7px 0 10px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:#0d1520;border:1px solid var(--line);padding:13px;border-radius:12px}.stat b{display:block;font-size:23px}.stat span{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}select,input{width:100%;background:#0b1420;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.team{border:1px solid var(--line);border-radius:13px;padding:13px;background:#0d1520;display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#1d3654;display:grid;place-items:center;font-weight:900;color:#b9d8ff}.team strong{display:block}.team small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#e8f4ff;color:#0a1a2a;padding:12px 16px;border-radius:12px;font-weight:700;box-shadow:0 10px 35px #0008;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}.modal-back{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:10}.modal{width:min(520px,100%);background:#111b29;border:1px solid var(--line);border-radius:18px;padding:20px;max-height:90vh;overflow:auto}.modal h2{margin-bottom:5px}.save-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.save-row:last-child{border:0}.save-row small{display:block;color:var(--muted)}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:24px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{position:static;padding:8px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.cards{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding-top:12px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">COURTSIDE <small>BASKETBALL MANAGEMENT SIMULATOR · TEST UI</small></div>
+ <div class="top-actions">
+  <button class="ghost" id="saveMenuBtn">☰ Sauvegardes</button>
+  <button class="primary" id="quickSaveBtn">Enregistrer</button>
+ </div>
+</header>
+<div class="wrap">
+ <div class="layout">
+  <aside class="sidebar">
+   <nav class="nav" aria-label="Navigation">
+    <button class="active" data-page="home">⌂ Accueil</button>
+    <button data-page="franchise">🏀 Franchise</button>
+    <button data-page="roster">👥 Effectif</button>
+    <button data-page="league">📊 NBA</button>
+    <button data-page="settings">⚙ Paramètres</button>
+   </nav>
+  </aside>
+  <main>
+   <section id="page-home" class="page">
+    <div class="panel">
+     <div class="eyebrow">Votre carrière commence ici</div>
+     <h1>Construisez votre dynastie.</h1>
+     <p class="muted">Prototype de validation : navigation, sélection de franchise et sauvegardes. Les données de joueurs et le moteur NBA complet seront intégrés dans une étape suivante.</p>
+     <div class="row">
+      <div><strong id="homeTeam">Aucune franchise sélectionnée</strong><div class="muted" id="homeSave">Aucune sauvegarde active</div></div>
+      <button class="primary" id="chooseTeamHome">Choisir une franchise</button>
+     </div>
+    </div>
+    <div class="grid">
+     <div class="stat"><b id="seasonStat">2026–27</b><span>Saison</span></div>
+     <div class="stat"><b id="winsStat">0–0</b><span>Bilan</span></div>
+     <div class="stat"><b id="saveStat">0</b><span>Sauvegardes locales</span></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Centre de contrôle</h2><div class="top-actions"><button id="testBtn">Tester un bouton</button><button id="newCareerBtn" class="primary">Nouvelle carrière</button><button id="openSaveBtn">Gérer les sauvegardes</button></div><p class="muted" id="testResult" style="margin-bottom:0">Les boutons de cette page doivent tous répondre.</p></div>
+   </section>
+   <section id="page-franchise" class="page hidden">
+    <div class="panel"><div class="eyebrow">Gestion de franchise</div><h1>Votre équipe</h1><p class="muted">Sélectionnez l'une des 30 franchises NBA. Le choix est conservé dans la sauvegarde.</p>
+     <div class="field"><label for="teamSelect">Franchise actuelle</label><select id="teamSelect"></select></div>
+     <div class="row"><button id="applyTeamBtn" class="primary">Valider la franchise</button><button id="randomTeamBtn">Choix aléatoire</button></div>
+    </div>
+    <div class="panel"><h2>Changer de franchise</h2><div id="teamCards" class="cards"></div></div>
+   </section>
+   <section id="page-roster" class="page hidden">
+    <div class="panel"><div class="eyebrow">Effectif</div><h1 id="rosterTitle">Effectif de votre franchise</h1><p class="muted">Zone de test de navigation. Les vrais effectifs, photos, statistiques et attributs seront branchés après validation de cette interface.</p><div class="grid"><div class="stat"><b>15</b><span>Places d'effectif</span></div><div class="stat"><b>0</b><span>Joueurs importés</span></div><div class="stat"><b>—</b><span>OVR moyen</span></div></div></div>
+   </section>
+   <section id="page-league" class="page hidden">
+    <div class="panel"><div class="eyebrow">Ligue</div><h1>NBA</h1><p class="muted">Navigation de test vers les écrans de ligue.</p><div class="grid"><div class="stat"><b>30</b><span>Franchises</span></div><div class="stat"><b>2</b><span>Conférences</span></div><div class="stat"><b>82</b><span>Matchs / équipe</span></div></div><div style="margin-top:14px"><button id="leagueToastBtn">Afficher une notification de test</button></div></div>
+   </section>
+   <section id="page-settings" class="page hidden">
+    <div class="panel"><div class="eyebrow">Paramètres</div><h1>Paramètres du jeu</h1>
+     <div class="field"><label for="managerName">Nom du General Manager</label><input id="managerName" maxlength="32" placeholder="Votre nom"></div>
+     <div class="field"><label for="difficulty">Difficulté</label><select id="difficulty"><option>Accessible</option><option selected>Avancée</option><option>Simulation extrême</option></select></div>
+     <div class="row"><button class="primary" id="saveSettingsBtn">Enregistrer les paramètres</button><button class="danger" id="resetBtn">Réinitialiser les données de test</button></div>
+    </div>
+   </section>
+  </main>
+ </div>
+ <footer>COURTSIDE · Build de test autonome · Sauvegardes stockées sur cet appareil / ce navigateur</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="saveModal" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+ <div class="modal">
+  <div class="row"><div><div class="eyebrow">Données locales</div><h2 id="saveTitle">Gestion des sauvegardes</h2></div><button id="closeSaveBtn" aria-label="Fermer">✕</button></div>
+  <p class="muted">Les sauvegardes de ce fichier restent sur cet appareil et dans ce navigateur. Elles ne sont pas encore synchronisées dans le cloud.</p>
+  <div class="row"><button class="primary" id="createSaveBtn">＋ Créer une sauvegarde</button><button id="exportBtn">Exporter JSON</button></div>
+  <div id="saveList" style="margin-top:14px"></div>
+  <div class="field"><label for="importFile">Importer une sauvegarde JSON</label><input id="importFile" type="file" accept=".json,application/json"></div>
+  <button class="ghost" id="closeSaveBottomBtn" style="width:100%">Fermer</button>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+const TEAMS = [
+["Atlanta Hawks","ATL"],["Boston Celtics","BOS"],["Brooklyn Nets","BKN"],["Charlotte Hornets","CHA"],["Chicago Bulls","CHI"],["Cleveland Cavaliers","CLE"],["Dallas Mavericks","DAL"],["Denver Nuggets","DEN"],["Detroit Pistons","DET"],["Golden State Warriors","GSW"],["Houston Rockets","HOU"],["Indiana Pacers","IND"],["LA Clippers","LAC"],["Los Angeles Lakers","LAL"],["Memphis Grizzlies","MEM"],["Miami Heat","MIA"],["Milwaukee Bucks","MIL"],["Minnesota Timberwolves","MIN"],["New Orleans Pelicans","NOP"],["New York Knicks","NYK"],["Oklahoma City Thunder","OKC"],["Orlando Magic","ORL"],["Philadelphia 76ers","PHI"],["Phoenix Suns","PHX"],["Portland Trail Blazers","POR"],["Sacramento Kings","SAC"],["San Antonio Spurs","SAS"],["Toronto Raptors","TOR"],["Utah Jazz","UTA"],["Washington Wizards","WAS"]
+];
+const KEY="courtside_test_saves_v1", ACTIVE="courtside_test_active_v1";
+let saves=[], activeId=null, state={team:"Boston Celtics",code:"BOS",manager:"General Manager",difficulty:"Avancée",season:"2026–27",wins:0,losses:0};
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2200)}
+function id(){return "cs_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(saves));if(activeId)localStorage.setItem(ACTIVE,activeId);else localStorage.removeItem(ACTIVE)}catch(e){toast("Stockage indisponible sur ce navigateur")}}
+function snapshot(name){return {id:id(),name:name||("Carrière "+(saves.length+1)),updated:new Date().toISOString(),data:JSON.parse(JSON.stringify(state))}}
+function saveCurrent(name){if(activeId){const s=saves.find(x=>x.id===activeId);if(s){s.data=JSON.parse(JSON.stringify(state));s.updated=new Date().toISOString();if(name)s.name=name}}else{const s=snapshot(name);saves.unshift(s);activeId=s.id}persist();render()}
+function loadAll(){try{saves=JSON.parse(localStorage.getItem(KEY)||"[]");activeId=localStorage.getItem(ACTIVE);if(activeId&&!saves.some(s=>s.id===activeId))activeId=null;if(activeId){state=JSON.parse(JSON.stringify(saves.find(s=>s.id===activeId).data))}}catch(e){saves=[];activeId=null}}
+function render(){
+ $("homeTeam").textContent=state.team||"Aucune franchise sélectionnée";
+ $("homeSave").textContent=activeId?(saves.find(s=>s.id===activeId)?.name||"Sauvegarde active"):"Carrière non sauvegardée";
+ $("winsStat").textContent=state.wins+"–"+state.losses;
+ $("saveStat").textContent=saves.length;
+ $("rosterTitle").textContent="Effectif — "+(state.team||"À définir");
+ $("teamSelect").value=state.team;
+ $("managerName").value=state.manager;
+ $("difficulty").value=state.difficulty;
+ renderSaves();
+}
+function navigate(page){document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));$("page-"+page).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"})}
+function selectTeam(name){const team=TEAMS.find(t=>t[0]===name);if(!team)return;state.team=team[0];state.code=team[1];render();toast("Franchise sélectionnée : "+team[0])}
+function renderTeams(){
+ $("teamSelect").innerHTML=TEAMS.map(t=>`<option value="${t[0]}">${t[0]}</option>`).join("");
+ $("teamCards").innerHTML=TEAMS.map(t=>`<button class="team" type="button" data-team="${t[0]}"><span class="logo">${t[1]}</span><span style="text-align:left"><strong>${t[0]}</strong><small>${t[1]} · Sélectionner</small></span></button>`).join("");
+ $("teamCards").querySelectorAll("[data-team]").forEach(b=>b.addEventListener("click",()=>{selectTeam(b.dataset.team);navigate("franchise")}));
+}
+function renderSaves(){
+ const list=$("saveList");if(!list)return;
+ if(!saves.length){list.innerHTML='<p class="muted">Aucune sauvegarde pour le moment.</p>';return}
+ list.innerHTML=saves.map(s=>`<div class="save-row"><div><strong>${escapeHtml(s.name)}</strong><small>${escapeHtml(s.data.team||"Sans franchise")} · ${new Date(s.updated).toLocaleString("fr-FR")}${s.id===activeId?" · ACTIVE":""}</small></div><div class="top-actions"><button data-load="${s.id}">Charger</button><button class="danger" data-delete="${s.id}">Supprimer</button></div></div>`).join("");
+ list.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{const s=saves.find(x=>x.id===b.dataset.load);if(!s)return;state=JSON.parse(JSON.stringify(s.data));activeId=s.id;persist();render();$("saveModal").classList.add("hidden");toast("Sauvegarde chargée")}));
+ list.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Supprimer cette sauvegarde ?"))return;saves=saves.filter(x=>x.id!==b.dataset.delete);if(activeId===b.dataset.delete)activeId=null;persist();render();toast("Sauvegarde supprimée")}));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openSaves(){$("saveModal").classList.remove("hidden");renderSaves()}
+function newCareer(){state={team:"",code:"",manager:"General Manager",difficulty:"Avancée",season:"2026–27",wins:0,losses:0};activeId=null;render();navigate("franchise");toast("Nouvelle carrière : choisissez votre franchise")}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+$("saveMenuBtn").addEventListener("click",openSaves);$("openSaveBtn").addEventListener("click",openSaves);
+$("closeSaveBtn").addEventListener("click",()=>$("saveModal").classList.add("hidden"));$("closeSaveBottomBtn").addEventListener("click",()=>$("saveModal").classList.add("hidden"));
+$("quickSaveBtn").addEventListener("click",()=>{saveCurrent();toast("Sauvegarde enregistrée")});
+$("createSaveBtn").addEventListener("click",()=>{const name=prompt("Nom de la sauvegarde :",state.team+" — "+state.season);if(name===null)return;const s=snapshot(name.trim()||"Carrière sans nom");saves.unshift(s);activeId=s.id;persist();render();toast("Nouvelle sauvegarde créée")});
+$("testBtn").addEventListener("click",()=>{$("testResult").textContent="✓ Le clic fonctionne. Interface interactive opérationnelle.";toast("Bouton fonctionnel !")});
+$("newCareerBtn").addEventListener("click",newCareer);$("chooseTeamHome").addEventListener("click",()=>navigate("franchise"));
+$("applyTeamBtn").addEventListener("click",()=>{selectTeam($("teamSelect").value);saveCurrent()});
+$("randomTeamBtn").addEventListener("click",()=>{const t=TEAMS[Math.floor(Math.random()*TEAMS.length)];selectTeam(t[0]);saveCurrent()});
+$("leagueToastBtn").addEventListener("click",()=>toast("Navigation NBA opérationnelle"));
+$("saveSettingsBtn").addEventListener("click",()=>{state.manager=$("managerName").value.trim()||"General Manager";state.difficulty=$("difficulty").value;saveCurrent();toast("Paramètres enregistrés")});
+$("resetBtn").addEventListener("click",()=>{if(!confirm("Effacer toutes les sauvegardes locales de ce prototype ?"))return;localStorage.removeItem(KEY);localStorage.removeItem(ACTIVE);saves=[];activeId=null;state={team:"Boston Celtics",code:"BOS",manager:"General Manager",difficulty:"Avancée",season:"2026–27",wins:0,losses:0};render();toast("Données de test réinitialisées")});
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({version:1,saves,activeId},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="courtside-sauvegardes.json";a.click();URL.revokeObjectURL(a.href);toast("Export JSON lancé")});
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.saves))throw new Error("format");const imported=obj.saves.filter(s=>s&&s.id&&s.data);saves=[...imported,...saves];activeId=obj.activeId&&saves.some(s=>s.id===obj.activeId)?obj.activeId:activeId;persist();if(activeId){const a=saves.find(s=>s.id===activeId);if(a)state=JSON.parse(JSON.stringify(a.data))}render();toast("Sauvegarde importée")}catch(err){toast("Fichier JSON invalide")}e.target.value=""});
+$("saveModal").addEventListener("click",e=>{if(e.target===$("saveModal"))$("saveModal").classList.add("hidden")});
+renderTeams();loadAll();render();
+})();
+</script>
+</body>
+</html>
